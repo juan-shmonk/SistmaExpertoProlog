@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Preevaluación experimental</p>
+    <h1>Riesgo temprano de Infarto Agudo al Miocardio</h1>
+    <p>
+        Esta herramienta ayuda a registrar síntomas y factores de riesgo para orientar
+        una recomendación de atención médica. No entrega diagnósticos definitivos.
+    </p>
+    <div class="actions">
+        <a class="button primary" href="{{ url_for('main.evaluation_form') }}">Iniciar evaluación</a>
+        <a class="button secondary" href="{{ url_for('main.history') }}">Ver historial</a>
+    </div>
+</section>
+
+<section class="notice" id="aviso-medico">
+    <h2>Aviso médico</h2>
+    <p>{{ disclaimer }}</p>
+</section>
+
+<section class="info-grid" id="informacion-iam">
+    <article>
+        <h2>Síntomas de alarma</h2>
+        <ul>
+            <li>Dolor u opresión en el pecho.</li>
+            <li>Falta de aire, sudoración fría, náusea o vómito.</li>
+            <li>Desmayo, mareo fuerte o palpitaciones.</li>
+            <li>Dolor que se corre a brazo, cuello, mandíbula, espalda u hombro.</li>
+        </ul>
+    </article>
+    <article>
+        <h2>Uso responsable</h2>
+        <p>
+            El resultado debe interpretarse como apoyo de triaje. Si hay síntomas graves,
+            la recomendación correcta es buscar atención urgente.
+        </p>
+    </article>
+</section>
+{% endblock %}

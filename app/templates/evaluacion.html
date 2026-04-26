@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva evaluación - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<form class="evaluation-form" method="post" action="{{ url_for('main.submit_evaluation') }}">
+    <div class="form-header">
+        <p class="eyebrow">Nueva evaluación</p>
+        <h1>Responda con calma</h1>
+        <p>No escriba nombre completo. Use un alias opcional si necesita identificar el registro.</p>
+    </div>
+
+    <div class="progress-wrap" aria-label="Progreso del formulario">
+        <div class="progress-bar"><span id="progressBar"></span></div>
+        <strong id="progressText">0% completo</strong>
+    </div>
+
+    <section class="question-section">
+        <h2>Datos generales</h2>
+        <div class="field-grid">
+            <label>Alias opcional
+                <input type="text" name="patient_alias" maxlength="120" placeholder="Ej. Paciente 1">
+            </label>
+            <label>Edad
+                <input type="number" name="age" min="0" max="120" placeholder="Ej. 68">
+            </label>
+            <label>Sexo
+                <select name="sex">
+                    <option value="">Prefiero no indicar</option>
+                    <option value="mujer">Mujer</option>
+                    <option value="hombre">Hombre</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </label>
+            <label>Duración del dolor de pecho en minutos
+                <input type="number" name="chest_pain_duration_minutes" min="0" max="1440" placeholder="0 si no hay dolor">
+            </label>
+        </div>
+    </section>
+
+    <section class="question-section">
+        <h2>Síntomas</h2>
+        {% for symptom in symptoms %}
+        <fieldset class="question-card" data-question>
+            <legend>{{ symptom.name }}</legend>
+            <p>{{ symptom.description }}</p>
+            <div class="choice-group">
+                <label><input type="radio" name="symptom_{{ symptom.code }}" value="yes"> <span>Si</span></label>
+                <label><input type="radio" name="symptom_{{ symptom.code }}" value="no"> <span>No</span></label>
+                <label><input type="radio" name="symptom_{{ symptom.code }}" value="unknown" checked> <span>No se</span></label>
+            </div>
+        </fieldset>
+        {% endfor %}
+    </section>
+
+    <section class="question-section">
+        <h2>Factores de riesgo</h2>
+        {% for factor in risk_factors %}
+        <fieldset class="question-card" data-question>
+            <legend>{{ factor.name }}</legend>
+            <p>{{ factor.description }}</p>
+            <div class="choice-group">
+                <label><input type="radio" name="risk_{{ factor.code }}" value="yes"> <span>Si</span></label>
+                <label><input type="radio" name="risk_{{ factor.code }}" value="no"> <span>No</span></label>
+                <label><input type="radio" name="risk_{{ factor.code }}" value="unknown" checked> <span>No se</span></label>
+            </div>
+        </fieldset>
+        {% endfor %}
+    </section>
+
+    <section class="notice">
+        <h2>Aviso antes de continuar</h2>
+        <p>{{ disclaimer }}</p>
+    </section>
+
+    <div class="sticky-actions">
+        <button class="button primary" type="submit">Evaluar riesgo</button>
+        <a class="button secondary" href="{{ url_for('main.index') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

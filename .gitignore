@@ -1,0 +1,49 @@
+# Entorno virtual y dependencias locales
+.venv/
+venv/
+env/
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+pgpass.conf
+passfile
+
+# Archivos generados por Python, Flask y pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+pytest-cache-files-*/
+instance/
+
+# Logs locales
+*.log
+flask-out.log
+flask-err.log
+
+# Temporales del sistema/proyecto
+.tmp/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Bases de datos locales o exports que pueden contener datos sensibles
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.sql.gz
+
+# Archivos de IDE/editor con rutas locales
+.vscode/
+.idea/

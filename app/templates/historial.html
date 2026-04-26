@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Historial - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<section>
+    <div class="form-header">
+        <p class="eyebrow">Registros recientes</p>
+        <h1>Historial de evaluaciones</h1>
+        <p>Se muestran los últimos 50 registros guardados localmente.</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Alias</th>
+                    <th>Edad</th>
+                    <th>Riesgo</th>
+                    <th>Puntaje</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in evaluations %}
+                <tr>
+                    <td>{{ item.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td>{{ item.patient_alias or "Sin alias" }}</td>
+                    <td>{{ item.age or "-" }}</td>
+                    <td><span class="badge badge-{{ item.risk_level|lower }}">{{ item.risk_level }}</span></td>
+                    <td>{{ item.score }}</td>
+                    <td><a class="text-link" href="{{ url_for('main.result', evaluation_id=item.id) }}">Ver resultado</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">Aún no hay evaluaciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <a class="button primary" href="{{ url_for('main.evaluation_form') }}">Nueva evaluación</a>
+    </div>
+</section>
+{% endblock %}
