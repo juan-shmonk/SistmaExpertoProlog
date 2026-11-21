@@ -47,7 +47,6 @@
             <div class="choice-group">
                 <label><input type="radio" name="symptom_{{ symptom.code }}" value="yes"> <span>Si</span></label>
                 <label><input type="radio" name="symptom_{{ symptom.code }}" value="no"> <span>No</span></label>
-                <label><input type="radio" name="symptom_{{ symptom.code }}" value="unknown" checked> <span>No se</span></label>
             </div>
         </fieldset>
         {% endfor %}
@@ -62,7 +61,9 @@
             <div class="choice-group">
                 <label><input type="radio" name="risk_{{ factor.code }}" value="yes"> <span>Si</span></label>
                 <label><input type="radio" name="risk_{{ factor.code }}" value="no"> <span>No</span></label>
+                {% if risk_factors_allow_unknown is defined and factor.code in risk_factors_allow_unknown %}
                 <label><input type="radio" name="risk_{{ factor.code }}" value="unknown" checked> <span>No se</span></label>
+                {% endif %}
             </div>
         </fieldset>
         {% endfor %}

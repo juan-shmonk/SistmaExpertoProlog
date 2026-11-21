@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sistema Experto IAM{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="pa-body">
+
+    <!-- Acceso directo para lectores de pantalla -->
+    <a href="#pa-main" class="skip-link">Ir al contenido principal</a>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="pa-topbar" role="banner">
+        <div class="pa-topbar-inner">
+            <div class="pa-topbar-brand">
+                <span class="pa-topbar-mark" aria-hidden="true">IAM</span>
+                <span class="pa-topbar-title">Triaje IAM</span>
+            </div>
+            <div class="pa-topbar-user">
+                <span class="pa-topbar-name" aria-label="Usuario: {{ current_user.profile.full_name }}">
+                    {{ current_user.profile.full_name }}
+                </span>
+                <a href="{{ url_for('patient.profile') }}" class="pa-topbar-profile"
+                   aria-label="Editar mi perfil">
+                    Mi perfil
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="pa-topbar-logout"
+                   aria-label="Cerrar sesión y salir del sistema">
+                    Cerrar sesión
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="pa-main" class="pa-main" role="main">
+        <div class="pa-container">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="pa-flash-wrap" role="alert" aria-live="assertive">
+                {% for category, message in messages %}
+                <div class="pa-flash pa-flash-{{ category }}">
+                    <span class="pa-flash-icon" aria-hidden="true">
+                        {% if category == "error" %}✕{% elif category == "success" %}✓{% else %}ℹ{% endif %}
+                    </span>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="pa-footer" role="contentinfo">
+        <p>
+            Sistema experimental — No reemplaza la valoración médica ·
+            <a href="tel:911" class="pa-footer-phone">Emergencias: 911</a>
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ patient.full_name }} - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<div class="form-header">
+    <p class="eyebrow">Detalle del paciente</p>
+    <h1>{{ patient.full_name }}</h1>
+</div>
+
+<div class="section-card">
+    <h2>Datos personales</h2>
+    <div class="info-grid-2">
+        <div class="info-item">
+            <span class="info-label">Correo electrónico</span>
+            <span>{{ patient.user.email }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Edad</span>
+            <span>{{ patient.computed_age or "No registrada" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Sexo</span>
+            <span>{{ patient.sex or "No indicado" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Teléfono</span>
+            <span>{{ patient.phone or "No registrado" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Registrado el</span>
+            <span>{{ patient.created_at.strftime("%d/%m/%Y") }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Total evaluaciones</span>
+            <span>{{ evaluations | length }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- GRÁFICAS DE EVALUACIONES -->
+{% if evaluations|length >= 2 %}
+<div class="section-card">
+    <h2>Tendencia de evaluaciones</h2>
+    <div class="chart-grid">
+        <div class="chart-box">
+            <h3 class="chart-title">Puntuación a lo largo del tiempo</h3>
+            <div class="chart-canvas-wrap">
+                <canvas id="scoreChart" aria-label="Gráfica de puntuación por evaluación"></canvas>
+            </div>
+        </div>
+        <div class="chart-box">
+            <h3 class="chart-title">Distribución por nivel de riesgo</h3>
+            <div class="chart-canvas-wrap">
+                <canvas id="levelChart" aria-label="Gráfica de distribución de niveles de riesgo"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="section-card">
+    <h2>Historial de evaluaciones</h2>
+    {% if evaluations %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Riesgo</th>
+                    <th>Puntaje</th>
+                    <th>Reglas activadas</th>
+                    <th>Recomendación</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eval in evaluations %}
+                <tr>
+                    <td>{{ eval.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td><span class="badge badge-{{ eval.risk_level|lower }}">{{ eval.risk_level }}</span></td>
+                    <td><strong>{{ eval.score }}</strong></td>
+                    <td>
+                        {% if eval.fired_rules %}
+                        {% for rule in eval.fired_rules %}
+                        <span class="rule-tag rule-tag-{{ eval.risk_level|lower }}">{{ rule.code }}</span>
+                        {% endfor %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="rec-cell">{{ eval.recommendation[:90] }}{% if eval.recommendation|length > 90 %}...{% endif %}</td>
+                    <td>
+                        <a class="text-link" href="{{ url_for('doctor.evaluation_result', evaluation_id=eval.id) }}">Ver completo</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">Este paciente aún no tiene evaluaciones registradas.</p>
+    {% endif %}
+</div>
+
+<div class="actions">
+    <a class="button secondary" href="{{ url_for('doctor.patients') }}">Volver a pacientes</a>
+    <a class="button secondary" href="{{ url_for('doctor.dashboard') }}">Dashboard</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if evaluations|length >= 2 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const d = {{ chart_data | tojson }};
+    const scoreCtx = document.getElementById("scoreChart");
+    if (scoreCtx) {
+        new Chart(scoreCtx, {
+            type: "line",
+            data: {
+                labels: d.labels,
+                datasets: [{
+                    label: "Puntuación",
+                    data: d.scores,
+                    borderColor: "#0f766e",
+                    backgroundColor: "rgba(15,118,110,.12)",
+                    borderWidth: 2,
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.3,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+    const levelCtx = document.getElementById("levelChart");
+    if (levelCtx) {
+        new Chart(levelCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["ALTO", "MEDIO", "BAJO"],
+                datasets: [{
+                    data: [d.levels.ALTO, d.levels.MEDIO, d.levels.BAJO],
+                    backgroundColor: ["#b91c1c", "#d97706", "#166534"],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: "bottom", labels: { font: { size: 14 } } }
+                }
+            }
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

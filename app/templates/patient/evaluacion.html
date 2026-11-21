@@ -1,0 +1,186 @@
+{% extends "patient/base_patient.html" %}
+
+{% block title %}Evaluación — Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<form method="post" action="{{ url_for('patient.submit_evaluation') }}"
+      data-progress-mode="count" novalidate aria-label="Cuestionario de síntomas">
+
+    <!-- ENCABEZADO -->
+    <div class="pa-form-header">
+        <p class="pa-eyebrow">Cuestionario de síntomas</p>
+        <h1>¿Cómo se siente ahora mismo?</h1>
+        <p class="pa-form-hint">Responda con calma. No hay respuestas correctas o incorrectas.</p>
+    </div>
+
+    <!-- DATOS DEL PACIENTE -->
+    <div class="pa-patient-bar" aria-label="Sus datos personales">
+        <span>{{ patient.full_name }}</span>
+        {% if patient.computed_age %}<span>{{ patient.computed_age }} años</span>{% endif %}
+        {% if patient.sex %}<span>{{ patient.sex | capitalize }}</span>{% endif %}
+        {% if patient.weight_kg and patient.height_cm %}
+        <span>{{ patient.weight_kg }} kg · {{ patient.height_cm }} cm</span>
+        {% endif %}
+    </div>
+
+    <!-- PESO ACTUAL (editable antes de cada evaluación) -->
+    {% if has_height %}
+    <div class="pa-weight-section" role="group" aria-labelledby="weight-section-title">
+        <div class="pa-weight-header">
+            <span class="pa-weight-icon" aria-hidden="true">⚖</span>
+            <div>
+                <strong id="weight-section-title">¿Cuánto pesa hoy?</strong>
+                <p>Su peso puede cambiar. Actualícelo si es diferente al registrado — recalcularemos su IMC automáticamente.</p>
+            </div>
+        </div>
+        <div class="pa-weight-input-row">
+            <input class="pa-weight-input" type="number"
+                   id="current-weight-kg" name="current_weight_kg"
+                   min="20" max="300" step="0.1" inputmode="decimal"
+                   value="{{ patient.weight_kg or '' }}"
+                   aria-label="Peso actual en kilogramos"
+                   placeholder="Ej. 78.5">
+            <span class="pa-weight-unit">kg</span>
+        </div>
+        {% if patient.weight_kg %}
+        <p class="pa-weight-hint">Último peso registrado: <strong>{{ patient.weight_kg }} kg</strong></p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- PANEL DE DATOS CALCULADOS AUTOMÁTICAMENTE -->
+    {% if prefilled %}
+    <div class="pa-auto-panel" role="note" aria-label="Factores determinados automáticamente">
+        <div class="pa-auto-panel-header">
+            <span class="pa-auto-icon" aria-hidden="true">✓</span>
+            <div>
+                <strong>Calculado automáticamente con sus datos registrados</strong>
+                <p>Las siguientes preguntas no necesita responderlas — ya las conocemos por su perfil.</p>
+            </div>
+        </div>
+        <ul class="pa-auto-list">
+            {% if 'advanced_age' in prefilled %}
+            <li class="pa-auto-item">
+                <span class="pa-auto-label">Edad avanzada (65 años o más)</span>
+                <span class="pa-auto-value pa-auto-{{ prefilled['advanced_age'] }}">
+                    {{ "SÍ" if prefilled['advanced_age'] == 'yes' else "NO" }}
+                </span>
+                <span class="pa-auto-reason">Su edad registrada: <strong>{{ patient.computed_age }} años</strong></span>
+            </li>
+            {% endif %}
+            {% if 'obesity' in prefilled %}
+            <li class="pa-auto-item">
+                <span class="pa-auto-label">Obesidad</span>
+                <span class="pa-auto-value pa-auto-{{ prefilled['obesity'] }}">
+                    {{ "SÍ" if prefilled['obesity'] == 'yes' else "NO" }}
+                </span>
+                <span class="pa-auto-reason">
+                    Su IMC calculado: <strong>{{ patient_bmi }}</strong>
+                    ({{ patient.weight_kg }} kg / {{ patient.height_cm }} cm)
+                </span>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- PROGRESO -->
+    <div class="pa-progress-wrap" role="status" aria-live="polite" aria-label="Progreso del cuestionario">
+        <div class="pa-progress-track" aria-hidden="true">
+            <div class="pa-progress-fill" id="progressBar"></div>
+        </div>
+        <span class="pa-progress-text" id="progressText">
+            0 de {{ symptoms|length + (risk_factors|selectattr('code', 'ne', 'advanced_age')|list|selectattr('code', 'ne', 'obesity')|list|length if prefilled else risk_factors|length) }} respondidas
+        </span>
+    </div>
+
+    <!-- DURACIÓN DEL DOLOR -->
+    <div class="pa-section-card">
+        <h2>Dolor en el pecho</h2>
+        <label class="pa-field-label" for="pain-mins">
+            ¿Cuántos minutos lleva con dolor o presión en el pecho?
+            <span class="pa-field-hint">Escriba 0 si no tiene dolor en este momento</span>
+        </label>
+        <input class="pa-number-input" type="number" id="pain-mins"
+               name="chest_pain_duration_minutes" min="0" max="1440"
+               value="0" inputmode="numeric">
+    </div>
+
+    <!-- SÍNTOMAS ACTUALES -->
+    <div class="pa-section-card">
+        <h2>Síntomas actuales</h2>
+        <p class="pa-section-note">Responda sobre cómo se siente <strong>en este momento</strong>.</p>
+
+        {% for symptom in symptoms %}
+        <fieldset class="pa-q{% if symptom.is_red_flag %} pa-q-urgent{% endif %}" data-question>
+            {% if symptom.is_red_flag %}
+            <div class="pa-urgent-tag" aria-label="Síntoma importante de alarma">
+                <span aria-hidden="true">!</span> Síntoma de alarma
+            </div>
+            {% endif %}
+            <legend class="pa-q-title">{{ symptom.name }}</legend>
+            <p class="pa-q-desc">{{ symptom.description }}</p>
+            <div class="pa-choices" role="group" aria-label="¿{{ symptom.name }}?">
+                <label class="pa-choice pa-yes">
+                    <input type="radio" name="symptom_{{ symptom.code }}" value="yes">
+                    <span>Sí</span>
+                </label>
+                <label class="pa-choice pa-no">
+                    <input type="radio" name="symptom_{{ symptom.code }}" value="no">
+                    <span>No</span>
+                </label>
+            </div>
+        </fieldset>
+        {% endfor %}
+    </div>
+
+    <!-- FACTORES DE RIESGO (solo los no pre-calculados) -->
+    {% set manual_factors = risk_factors | rejectattr('code', 'in', prefilled_keys) | list %}
+    {% if manual_factors %}
+    <div class="pa-section-card">
+        <h2>Antecedentes de salud</h2>
+        <p class="pa-section-note">¿Tiene o ha tenido alguno de estos padecimientos?</p>
+
+        {% for factor in manual_factors %}
+        <fieldset class="pa-q" data-question>
+            <legend class="pa-q-title">{{ factor.name }}</legend>
+            <p class="pa-q-desc">{{ factor.description }}</p>
+            <div class="pa-choices" role="group" aria-label="¿{{ factor.name }}?">
+                <label class="pa-choice pa-yes">
+                    <input type="radio" name="risk_{{ factor.code }}" value="yes">
+                    <span>Sí</span>
+                </label>
+                <label class="pa-choice pa-no">
+                    <input type="radio" name="risk_{{ factor.code }}" value="no">
+                    <span>No</span>
+                </label>
+                {% if factor.code in risk_factors_allow_unknown %}
+                <label class="pa-choice pa-unknown">
+                    <input type="radio" name="risk_{{ factor.code }}" value="unknown" checked>
+                    <span>No sé</span>
+                </label>
+                {% endif %}
+            </div>
+        </fieldset>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- AVISO FINAL -->
+    <div class="pa-alert-notice" role="note">
+        <span class="pa-alert-icon" aria-hidden="true">⚠</span>
+        <p>{{ disclaimer }}</p>
+    </div>
+
+    <!-- BOTÓN ENVIAR -->
+    <div class="pa-submit-section">
+        <button type="submit" class="pa-submit-btn">
+            Ver el resultado de mi evaluación
+        </button>
+        <a href="{{ url_for('patient.home') }}" class="pa-cancel-link">
+            Cancelar y volver al inicio
+        </a>
+    </div>
+
+</form>
+{% endblock %}

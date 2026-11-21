@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-mark-lg">IAM</span>
+            <h1>Triaje IAM</h1>
+            <p>Sistema experimental de evaluación de riesgo cardíaco</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.login_post') }}">
+            <h2>Iniciar sesión</h2>
+            <label>Correo electrónico
+                <input type="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+            </label>
+            <label>Contraseña
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
+            <button class="button primary full-width" type="submit">Entrar</button>
+        </form>
+
+        <div class="auth-divider">¿No tienes cuenta?</div>
+
+        <div class="auth-register-links">
+            <a class="button secondary" href="{{ url_for('auth.register_doctor') }}">Registrarme como médico</a>
+            <a class="button secondary" href="{{ url_for('auth.register_patient') }}">Registrarme como paciente</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

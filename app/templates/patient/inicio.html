@@ -1,0 +1,143 @@
+{% extends "patient/base_patient.html" %}
+
+{% block title %}Inicio — Sistema Experto IAM{% endblock %}
+
+{% block content %}
+
+<!-- BIENVENIDA -->
+<section class="pa-welcome" aria-labelledby="welcome-h1">
+    <div class="pa-welcome-text">
+        <p class="pa-eyebrow">Bienvenido de vuelta</p>
+        <h1 id="welcome-h1">{{ patient.full_name }}</h1>
+        {% if patient.doctor %}
+        <p class="pa-doctor-chip">
+            <span class="pa-doctor-icon" aria-hidden="true">👨‍⚕️</span>
+            <span>Su médico: <strong>Dr. {{ patient.doctor.full_name }}</strong>
+            {% if patient.doctor.specialty %} · {{ patient.doctor.specialty }}{% endif %}</span>
+        </p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('patient.evaluation_form') }}" class="pa-main-cta" aria-label="Iniciar una nueva evaluación de riesgo cardíaco">
+        <span class="pa-cta-plus" aria-hidden="true">+</span>
+        <span>
+            <strong>Nueva evaluación</strong>
+            <small>¿Cómo me siento ahora?</small>
+        </span>
+    </a>
+</section>
+
+<!-- AVISO MÉDICO -->
+<div class="pa-alert-notice" role="note">
+    <span class="pa-alert-icon" aria-hidden="true">⚠</span>
+    <p>{{ disclaimer }}</p>
+</div>
+
+<!-- HISTORIAL -->
+{% if evaluations %}
+<section class="pa-card" aria-labelledby="historial-h2">
+    <h2 id="historial-h2">Mis evaluaciones anteriores</h2>
+    <p class="pa-card-hint">Toque una fila para ver el detalle completo.</p>
+    <div class="pa-eval-list" role="list">
+        {% for item in evaluations %}
+        <a href="{{ url_for('patient.result', evaluation_id=item.id) }}"
+           class="pa-eval-row pa-eval-{{ item.risk_level|lower }}"
+           role="listitem"
+           aria-label="Evaluación del {{ item.created_at.strftime('%d de %B de %Y') }}, riesgo {{ item.risk_level }}, {{ item.score }} puntos">
+            <div class="pa-eval-info">
+                <span class="pa-eval-date">{{ item.created_at.strftime("%d/%m/%Y — %H:%M") }}</span>
+                <span class="pa-eval-score">{{ item.score }} puntos</span>
+            </div>
+            <div class="pa-eval-badge-wrap">
+                <span class="pa-risk-badge pa-risk-{{ item.risk_level|lower }}">Riesgo {{ item.risk_level }}</span>
+                <span class="pa-eval-arrow" aria-hidden="true">›</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<div class="pa-card pa-empty-state">
+    <span class="pa-empty-icon" aria-hidden="true">📋</span>
+    <p>Aún no tiene evaluaciones registradas.</p>
+    <p>Pulse el botón <strong>"Nueva evaluación"</strong> para comenzar.</p>
+</div>
+{% endif %}
+
+<!-- GRÁFICAS (solo si hay 2 o más evaluaciones) -->
+{% if chart_data %}
+<section class="pa-card" aria-labelledby="graficas-h2">
+    <h2 id="graficas-h2">Mi progreso</h2>
+    <div class="pa-chart-grid">
+        <div class="pa-chart-box">
+            <h3 class="pa-chart-title">Puntuación por evaluación</h3>
+            <div class="pa-chart-wrap">
+                <canvas id="paScoreChart" aria-label="Gráfica de puntuación a lo largo del tiempo"></canvas>
+            </div>
+        </div>
+        <div class="pa-chart-box">
+            <h3 class="pa-chart-title">Mis niveles de riesgo</h3>
+            <div class="pa-chart-wrap">
+                <canvas id="paLevelChart" aria-label="Gráfica de distribución de niveles de riesgo"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const d = {{ chart_data | tojson }};
+    const scoreCtx = document.getElementById("paScoreChart");
+    if (scoreCtx) {
+        new Chart(scoreCtx, {
+            type: "line",
+            data: {
+                labels: d.labels,
+                datasets: [{
+                    label: "Puntuación",
+                    data: d.scores,
+                    borderColor: "#0f766e",
+                    backgroundColor: "rgba(15,118,110,.12)",
+                    borderWidth: 2,
+                    pointRadius: 6,
+                    fill: true,
+                    tension: 0.3,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    }
+    const levelCtx = document.getElementById("paLevelChart");
+    if (levelCtx) {
+        new Chart(levelCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["ALTO", "MEDIO", "BAJO"],
+                datasets: [{
+                    data: [d.levels.ALTO, d.levels.MEDIO, d.levels.BAJO],
+                    backgroundColor: ["#b91c1c", "#d97706", "#166534"],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: "bottom", labels: { font: { size: 16 }, padding: 16 } }
+                }
+            }
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<div class="form-header">
+    <p class="eyebrow">Panel de control</p>
+    <h1>Bienvenido, Dr. {{ doctor.full_name }}</h1>
+    {% if doctor.specialty %}<p class="muted">{{ doctor.specialty }}{% if doctor.license_number %} · Cédula: {{ doctor.license_number }}{% endif %}</p>{% endif %}
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-number">{{ total_patients }}</span>
+        <span class="stat-label">Pacientes</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ total_evals }}</span>
+        <span class="stat-label">Evaluaciones</span>
+    </div>
+    <div class="stat-card stat-alto">
+        <span class="stat-number">{{ alto_count }}</span>
+        <span class="stat-label">Riesgo ALTO</span>
+    </div>
+    <div class="stat-card stat-medio">
+        <span class="stat-number">{{ medio_count }}</span>
+        <span class="stat-label">Riesgo MEDIO</span>
+    </div>
+    <div class="stat-card stat-bajo">
+        <span class="stat-number">{{ bajo_count }}</span>
+        <span class="stat-label">Riesgo BAJO</span>
+    </div>
+</div>
+
+<div class="section-card">
+    <h2>Evaluaciones recientes</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Paciente</th>
+                    <th>Edad</th>
+                    <th>Riesgo</th>
+                    <th>Puntaje</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent %}
+                <tr>
+                    <td>{{ item.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td>{{ item.patient.full_name if item.patient else item.patient_alias or "—" }}</td>
+                    <td>{{ item.age or "—" }}</td>
+                    <td><span class="badge badge-{{ item.risk_level|lower }}">{{ item.risk_level }}</span></td>
+                    <td>{{ item.score }}</td>
+                    <td>
+                        {% if item.patient_id %}
+                        <a class="text-link" href="{{ url_for('doctor.patient_detail', patient_id=item.patient_id) }}">Ver paciente</a>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Aún no hay evaluaciones.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="actions">
+    <a class="button primary" href="{{ url_for('doctor.patients') }}">Ver todos los pacientes</a>
+</div>
+{% endblock %}

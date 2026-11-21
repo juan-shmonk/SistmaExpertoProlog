@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Pacientes - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<div class="form-header">
+    <p class="eyebrow">Gestión de pacientes</p>
+    <h1>Mis Pacientes</h1>
+    <p>{{ patients|length }} paciente(s) registrado(s) con el Dr. {{ doctor.full_name }}.</p>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Edad</th>
+                <th>Sexo</th>
+                <th>Teléfono</th>
+                <th>Evaluaciones</th>
+                <th>Último riesgo</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            {% set sorted_evals = patient.evaluations | sort(attribute='created_at', reverse=True) %}
+            {% set last_eval = sorted_evals | first if sorted_evals else none %}
+            <tr>
+                <td><strong>{{ patient.full_name }}</strong></td>
+                <td>{{ patient.age or "—" }}</td>
+                <td>{{ patient.sex or "—" }}</td>
+                <td>{{ patient.phone or "—" }}</td>
+                <td>{{ patient.evaluations | length }}</td>
+                <td>
+                    {% if last_eval %}
+                    <span class="badge badge-{{ last_eval.risk_level|lower }}">{{ last_eval.risk_level }}</span>
+                    {% else %}—{% endif %}
+                </td>
+                <td>
+                    <a class="text-link" href="{{ url_for('doctor.patient_detail', patient_id=patient.id) }}">Ver detalle</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">Aún no hay pacientes registrados contigo.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="actions">
+    <a class="button secondary" href="{{ url_for('doctor.dashboard') }}">Volver al dashboard</a>
+</div>
+{% endblock %}

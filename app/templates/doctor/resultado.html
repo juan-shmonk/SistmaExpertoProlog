@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado evaluación - Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<section class="result result-{{ evaluation.risk_level|lower }}">
+    <p class="eyebrow">Resultado de preevaluación</p>
+    <h1>Riesgo {{ evaluation.risk_level }}</h1>
+    <p class="score">Puntuación: {{ evaluation.score }}</p>
+    <p class="muted">Paciente: <strong>{{ evaluation.patient.full_name if evaluation.patient else evaluation.patient_alias or "—" }}</strong> · {{ evaluation.created_at.strftime("%d/%m/%Y %H:%M") }}</p>
+
+    {% if evaluation.risk_level == "ALTO" %}
+    <div class="emergency-alert">
+        POSIBLE EMERGENCIA: acuda a urgencias o llame al 911. No conduzca usted mismo.
+    </div>
+    {% endif %}
+
+    <div class="result-panel">
+        <h2>Recomendación</h2>
+        <p>{{ evaluation.recommendation }}</p>
+    </div>
+
+    <div class="result-panel">
+        <h2>Explicación</h2>
+        <p>{{ evaluation.explanation }}</p>
+        {% if evaluation.fired_rules %}
+        <ul>
+            {% for rule in evaluation.fired_rules %}
+            <li><strong>{{ rule.code }} - {{ rule.name }}:</strong> {{ rule.message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+
+    <section class="notice">
+        <h2>Aviso médico</h2>
+        <p>{{ disclaimer }}</p>
+    </section>
+
+    <div class="actions">
+        {% if evaluation.patient_id %}
+        <a class="button secondary" href="{{ url_for('doctor.patient_detail', patient_id=evaluation.patient_id) }}">Volver al paciente</a>
+        {% endif %}
+        <a class="button secondary" href="{{ url_for('doctor.dashboard') }}">Dashboard</a>
+    </div>
+</section>
+{% endblock %}

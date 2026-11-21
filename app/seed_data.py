@@ -1,14 +1,14 @@
-from app import create_app
-from app.extensions import db
-from app.models import Disease, RiskFactor, Symptom
+from app import create_app #crea la aplicación en flask
+from app.extensions import db  #para conectarse a la base de datos
+from app.models import Disease, RiskFactor, Symptom   #modelo de las tablas de la base de datos de interes
 
-
+#variable de disclaimer o aviso legal
 DISCLAIMER = (
     "Este sistema es experimental y no sustituye la valoración de un médico. "
     "Ante dolor intenso en el pecho, falta de aire, sudoración fría, náusea, vómito, "
     "desmayo o síntomas graves, acuda a urgencias o llame al 911."
 )
-
+#lista de sintomas que se guardará en la base de datos
 SYMPTOMS = [
     ("chest_pain", "Dolor u opresión en el pecho", "Dolor, presión o molestia en el pecho.", "principal", 30, True),
     ("pressure_retrosternal", "Peso o presión en el centro del pecho", "Sensación de peso detrás del esternón.", "principal", 15, True),
@@ -28,7 +28,7 @@ SYMPTOMS = [
     ("atypical_pain", "Malestar punzante o no clásico", "Dolor o malestar poco habitual.", "atipico", 8, False),
     ("back_jaw_shoulder_pain", "Dolor de espalda, mandíbula u hombro", "Molestia en espalda, mandíbula u hombro.", "atipico", 10, False),
 ]
-
+#lista de factores de riesgo
 RISK_FACTORS = [
     ("advanced_age", "Edad avanzada", "Mayor riesgo por edad, especialmente desde 65 años.", 8),
     ("hypertension", "Hipertensión", "Presión arterial alta diagnosticada.", 10),
@@ -42,11 +42,11 @@ RISK_FACTORS = [
     ("sedentary_lifestyle", "Sedentarismo", "Realiza poca actividad física.", 6),
 ]
 
-
+#esta función nos permite crear en la base de datos las tablas necesarias en caso de que no exista
 def seed():
     db.create_all()
 
-    if not Disease.query.filter_by(name="Infarto Agudo al Miocardio").first():
+    if not Disease.query.filter_by(name="Infarto Agudo al Miocardio").first(): #esto nos permite evaluar las enfermedades en caso de que no exista, si no se agrega en la bd
         db.session.add(
             Disease(
                 name="Infarto Agudo al Miocardio",
@@ -70,7 +70,7 @@ def seed():
                     is_red_flag=is_red_flag,
                 )
             )
-
+#nos permite recorrer las listas de sintomas, en caso de que no exista un sintoma recien agregada en la bd esta se agrega sin crear duplicidad
     for code, name, description, weight in RISK_FACTORS:
         factor = RiskFactor.query.filter_by(code=code).first()
         if not factor:
@@ -82,9 +82,9 @@ def seed():
                     weight=weight,
                 )
             )
-
+#Lo mismo que los sintomas, en caso de que un factor de riesgo se agregue, esta se registrará en la base de datos sin duplicamienot, asi actualizariamos la base de conocimientos
     db.session.commit()
-
+#guardamos los cambios con este commmit
 
 if __name__ == "__main__":
     app = create_app()

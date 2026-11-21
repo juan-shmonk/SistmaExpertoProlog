@@ -1,0 +1,98 @@
+{% extends "patient/base_patient.html" %}
+
+{% block title %}Su resultado — Sistema Experto IAM{% endblock %}
+
+{% block content %}
+
+<!-- EMERGENCIA BANNER (solo riesgo ALTO) -->
+{% if evaluation.risk_level == "ALTO" %}
+<div class="pa-emergency" role="alert" aria-live="assertive" aria-atomic="true">
+    <h1 class="pa-emergency-title">
+        <span aria-hidden="true">🚨</span> Posible Emergencia
+    </h1>
+    <p class="pa-emergency-text">
+        Su evaluación indica un riesgo alto. No espere. Pida ayuda ahora mismo.
+    </p>
+    <a href="tel:911" class="pa-call-btn" aria-label="Llamar al 911 ahora">
+        <span aria-hidden="true">📞</span> Llamar al 911
+    </a>
+    <p class="pa-emergency-note">No conduzca usted mismo. Pida a alguien que lo lleve a urgencias.</p>
+</div>
+{% endif %}
+
+<!-- RESULTADO PRINCIPAL -->
+<div class="pa-result pa-result-{{ evaluation.risk_level|lower }}" role="region" aria-label="Resultado de la evaluación">
+    <div class="pa-result-top">
+        <p class="pa-result-label">Su nivel de riesgo estimado</p>
+        <div class="pa-result-level" aria-live="polite">{{ evaluation.risk_level }}</div>
+        <p class="pa-result-score">Puntuación total: <strong>{{ evaluation.score }}</strong> puntos</p>
+    </div>
+
+    <div class="pa-result-body">
+        <h2>¿Qué debe hacer?</h2>
+        <p class="pa-result-rec">{{ evaluation.recommendation }}</p>
+    </div>
+
+    {% if evaluation.fired_rules %}
+    <div class="pa-result-rules">
+        <h2>Por qué obtuvo este resultado</h2>
+        <ul class="pa-rules-list">
+            {% for rule in evaluation.fired_rules %}
+            <li>
+                <span class="pa-rule-name">{{ rule.name }}:</span>
+                {{ rule.message }}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- PASOS A SEGUIR -->
+<div class="pa-next-steps pa-next-{{ evaluation.risk_level|lower }}" role="region" aria-labelledby="next-steps-title">
+    <h2 id="next-steps-title" class="pa-next-heading">
+        {% if evaluation.risk_level == "ALTO" %}Pasos urgentes que debe tomar ahora
+        {% elif evaluation.risk_level == "MEDIO" %}Qué hacer en las próximas horas
+        {% else %}Qué hacer en los próximos días
+        {% endif %}
+    </h2>
+    <ol class="pa-next-list">
+        {% if evaluation.risk_level == "ALTO" %}
+        <li><strong>Llame al 911 ahora</strong> o pida a alguien que lo lleve de inmediato a urgencias.</li>
+        <li><strong>No conduzca ni se mueva solo.</strong> Permanezca sentado o acostado.</li>
+        <li><strong>Mastique una aspirina de 325 mg</strong> si la tiene disponible y no es alérgico.</li>
+        <li><strong>Avise a un familiar o persona cercana</strong> de lo que está pasando.</li>
+        <li><strong>No coma ni beba nada</strong> hasta ser valorado por el médico.</li>
+        {% elif evaluation.risk_level == "MEDIO" %}
+        <li><strong>Consulte a su médico hoy mismo</strong> o acuda a urgencias si no puede verlo pronto.</li>
+        <li><strong>Evite el esfuerzo físico</strong> hasta ser valorado: no cargue peso, no suba escaleras rápido.</li>
+        <li><strong>Si los síntomas empeoran</strong> o aparece dolor fuerte en el pecho, llame al 911 de inmediato.</li>
+        <li><strong>Anote sus síntomas:</strong> cuándo comenzaron, qué tan fuertes son y qué los mejora o empeora.</li>
+        <li><strong>No esté solo.</strong> Pida a un familiar o amigo que se quede con usted.</li>
+        {% else %}
+        <li><strong>Programe una cita con su médico</strong> en los próximos días para una revisión preventiva.</li>
+        <li><strong>Lleve un diario de síntomas:</strong> anote si nota algo diferente cada día.</li>
+        <li><strong>Mantenga hábitos saludables:</strong> dieta equilibrada, camine 30 minutos al día si puede.</li>
+        <li><strong>Haga una nueva evaluación</strong> si nota síntomas nuevos o si los actuales empeoran.</li>
+        <li><strong>Ante cualquier dolor en el pecho,</strong> no espere: busque atención médica de inmediato.</li>
+        {% endif %}
+    </ol>
+</div>
+
+<!-- AVISO MÉDICO -->
+<div class="pa-alert-notice" role="note">
+    <span class="pa-alert-icon" aria-hidden="true">⚠</span>
+    <p>{{ disclaimer }}</p>
+</div>
+
+<!-- ACCIONES -->
+<div class="pa-result-actions">
+    <a href="{{ url_for('patient.evaluation_form') }}" class="pa-btn-action">
+        Hacer otra evaluación
+    </a>
+    <a href="{{ url_for('patient.home') }}" class="pa-btn-action pa-btn-secondary">
+        Volver al inicio
+    </a>
+</div>
+
+{% endblock %}

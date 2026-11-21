@@ -1,4 +1,6 @@
 YES = "yes"
+UNKNOWN = "unknown"
+CRITICAL_WEIGHT_THRESHOLD = 15
 
 SYMPTOM_WEIGHTS = {
     "chest_pain": 30,
@@ -81,6 +83,10 @@ def _is_yes(values, code):
     return values.get(code) == YES
 
 
+def _is_unknown(values, code):
+    return values.get(code) == UNKNOWN
+
+
 def _count_yes(values, codes):
     return sum(1 for code in codes if _is_yes(values, code))
 
@@ -98,8 +104,12 @@ def _duration_minutes(extra_data):
 def _calculate_score(symptoms, risk_factors, extra_data):
     score = 0
     for code, weight in SYMPTOM_WEIGHTS.items():
-        if code != "pain_duration_10" and _is_yes(symptoms, code):
+        if code == "pain_duration_10":
+            continue
+        if _is_yes(symptoms, code):
             score += weight
+        elif weight >= CRITICAL_WEIGHT_THRESHOLD and _is_unknown(symptoms, code):
+            score += weight // 2
 
     if _duration_minutes(extra_data) >= 10:
         score += SYMPTOM_WEIGHTS["pain_duration_10"]
@@ -107,13 +117,17 @@ def _calculate_score(symptoms, risk_factors, extra_data):
     for code, weight in RISK_FACTOR_WEIGHTS.items():
         if _is_yes(risk_factors, code):
             score += weight
+        elif weight >= CRITICAL_WEIGHT_THRESHOLD and _is_unknown(risk_factors, code):
+            score += weight // 2
 
-    age = extra_data.get("age")
-    try:
-        if age not in (None, "") and int(age) >= 65:
-            score += RISK_FACTOR_WEIGHTS["advanced_age"]
-    except (TypeError, ValueError):
-        pass
+    # Solo sumar advanced_age por edad si NO fue ya contado desde risk_factors
+    if not _is_yes(risk_factors, "advanced_age"):
+        age = extra_data.get("age")
+        try:
+            if age not in (None, "") and int(age) >= 65:
+                score += RISK_FACTOR_WEIGHTS["advanced_age"]
+        except (TypeError, ValueError):
+            pass
 
     return score
 
@@ -170,11 +184,13 @@ def evaluate_iam(symptoms: dict, risk_factors: dict, extra_data: dict) -> dict:
 
     atypical_count = _count_yes(symptoms, ATYPICAL_SYMPTOMS)
     risk_factor_count = _count_yes(risk_factors, RISK_FACTOR_WEIGHTS.keys())
-    try:
-        if extra_data.get("age") not in (None, "") and int(extra_data.get("age")) >= 65:
-            risk_factor_count += 1
-    except (TypeError, ValueError):
-        pass
+    # Solo sumar advanced_age por edad si NO fue ya contado desde risk_factors
+    if not _is_yes(risk_factors, "advanced_age"):
+        try:
+            if extra_data.get("age") not in (None, "") and int(extra_data.get("age")) >= 65:
+                risk_factor_count += 1
+        except (TypeError, ValueError):
+            pass
 
     if atypical_count >= 2 and risk_factor_count >= 2:
         minimum_risk = "MEDIO"

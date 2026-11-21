@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Triaje IAM — Evaluación de riesgo cardíaco</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="landing-body">
+
+<!-- ── NAVBAR ──────────────────────────────── -->
+<nav class="ln-nav" aria-label="Navegación principal">
+    <div class="ln-nav-inner">
+        <a href="/" class="ln-logo" aria-label="Triaje IAM — Inicio">
+            <span class="ln-logo-mark">IAM</span>
+            <span class="ln-logo-text">Triaje IAM</span>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="ln-nav-cta">Iniciar sesión</a>
+    </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────── -->
+<section class="ln-hero" aria-labelledby="hero-h1">
+    <div class="ln-hero-content">
+        <span class="ln-tag">Sistema experimental · No reemplaza a tu médico</span>
+        <h1 id="hero-h1">Evalúa tu riesgo cardíaco desde casa</h1>
+        <p class="ln-hero-sub">
+            Responde preguntas sencillas sobre tus síntomas y recibe orientación
+            inmediata sobre si necesitas atención médica urgente.
+        </p>
+        <div class="ln-hero-actions">
+            <a href="{{ url_for('auth.register_patient') }}" class="ln-btn-primary">Registrarme como paciente</a>
+            <a href="{{ url_for('auth.login') }}" class="ln-btn-ghost">Ya tengo cuenta</a>
+        </div>
+    </div>
+    <div class="ln-hero-visual" aria-hidden="true">
+        <svg class="ln-heartbeat" viewBox="0 0 340 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 90 L60 90 L80 45 L105 140 L130 70 L155 105 L175 90 L340 90"
+                  stroke="rgba(94,234,212,0.75)" stroke-width="5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="175" cy="90" r="6" fill="#5eead4"/>
+        </svg>
+        <div class="ln-hero-pill ln-pill-1">Riesgo ALTO → Urgencias</div>
+        <div class="ln-hero-pill ln-pill-2">Riesgo BAJO → Monitoreo</div>
+    </div>
+</section>
+
+<!-- ── ROLES ───────────────────────────────── -->
+<section class="ln-section ln-roles" aria-labelledby="roles-h2">
+    <div class="ln-inner">
+        <h2 id="roles-h2" class="ln-section-title">¿Cómo quieres acceder?</h2>
+        <div class="ln-roles-grid">
+
+            <!-- PACIENTE -->
+            <div class="ln-role-card ln-role-patient">
+                <div class="ln-role-icon" aria-hidden="true">
+                    <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="28" cy="18" r="10" stroke="#0f766e" stroke-width="3.5"/>
+                        <path d="M8 48c0-11.046 8.954-20 20-20s20 8.954 20 20" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M28 33v8M24 37h8" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3>Soy paciente</h3>
+                <p>Evalúa tus síntomas y recibe orientación clara sobre si debes ir a urgencias o esperar a tu médico.</p>
+                <div class="ln-role-actions">
+                    <a href="{{ url_for('auth.register_patient') }}" class="ln-btn-role-primary">Registrarme</a>
+                    <a href="{{ url_for('auth.login') }}" class="ln-btn-role-secondary">Ya tengo cuenta</a>
+                </div>
+            </div>
+
+            <!-- MÉDICO -->
+            <div class="ln-role-card ln-role-doctor">
+                <div class="ln-role-icon" aria-hidden="true">
+                    <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="18" r="10" stroke="#1d4ed8" stroke-width="3.5"/>
+                        <path d="M6 48c0-9.941 8.059-18 18-18" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="42" cy="40" r="10" stroke="#1d4ed8" stroke-width="3"/>
+                        <path d="M42 36v8M38 40h8" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3>Soy médico</h3>
+                <p>Accede al panel de control y gestiona el historial completo de evaluaciones de tus pacientes.</p>
+                <div class="ln-role-actions">
+                    <a href="{{ url_for('auth.register_doctor') }}" class="ln-btn-role-primary ln-btn-blue">Registrarme</a>
+                    <a href="{{ url_for('auth.login') }}" class="ln-btn-role-secondary">Ya tengo cuenta</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── CÓMO FUNCIONA ────────────────────────── -->
+<section class="ln-section ln-steps" aria-labelledby="steps-h2">
+    <div class="ln-inner">
+        <h2 id="steps-h2" class="ln-section-title">¿Cómo funciona?</h2>
+        <div class="ln-steps-grid">
+            <div class="ln-step">
+                <span class="ln-step-num" aria-hidden="true">1</span>
+                <h3>Regístrate</h3>
+                <p>Crea tu cuenta con tu nombre, edad y datos básicos. No necesitas ningún equipo médico ni conocimientos técnicos.</p>
+            </div>
+            <div class="ln-step">
+                <span class="ln-step-num" aria-hidden="true">2</span>
+                <h3>Responde las preguntas</h3>
+                <p>El sistema te pregunta sobre cómo te sientes ahora mismo. Solo tienes que responder <strong>Sí</strong> o <strong>No</strong>.</p>
+            </div>
+            <div class="ln-step">
+                <span class="ln-step-num" aria-hidden="true">3</span>
+                <h3>Recibe orientación inmediata</h3>
+                <p>En segundos sabrás si debes llamar al 911, consultar a tu médico pronto, o si el riesgo estimado es bajo.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── SEÑALES DE ALARMA ────────────────────── -->
+<section class="ln-section ln-alarm" aria-labelledby="alarm-h2">
+    <div class="ln-inner">
+        <h2 id="alarm-h2" class="ln-section-title">Señales de alarma cardíaca</h2>
+        <p class="ln-alarm-intro">
+            Si tienes alguno de estos síntomas <strong>ahora mismo</strong>, no esperes.
+            Llama al <a href="tel:911" class="ln-phone-link">911</a> de inmediato.
+        </p>
+        <div class="ln-alarm-grid">
+            <div class="ln-alarm-chip">Dolor u opresión en el pecho</div>
+            <div class="ln-alarm-chip">Falta de aire repentina</div>
+            <div class="ln-alarm-chip">Sudoración fría sin razón</div>
+            <div class="ln-alarm-chip">Náuseas o vómito súbito</div>
+            <div class="ln-alarm-chip">Desmayo o pérdida de conciencia</div>
+            <div class="ln-alarm-chip">Dolor en brazo, mandíbula o espalda</div>
+        </div>
+    </div>
+</section>
+
+<!-- ── AVISO MÉDICO ─────────────────────────── -->
+<section class="ln-disclaimer" role="note" aria-label="Aviso médico importante">
+    <div class="ln-inner">
+        <div class="ln-disclaimer-box">
+            <span class="ln-disclaimer-icon" aria-hidden="true">⚠</span>
+            <div>
+                <strong>Aviso médico importante</strong>
+                <p>Este sistema es <strong>experimental</strong> y no reemplaza la valoración de un médico.
+                Los resultados son orientativos. Ante síntomas graves o dolor en el pecho,
+                acuda de inmediato a urgencias o llame al 911.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────── -->
+<footer class="ln-footer" role="contentinfo">
+    <div class="ln-inner">
+        <div class="ln-footer-inner">
+            <div class="ln-footer-brand">
+                <span class="ln-logo-mark ln-logo-mark-sm">IAM</span>
+                <span>Triaje IAM · Sistema experimental</span>
+            </div>
+            <nav class="ln-footer-links" aria-label="Accesos directos">
+                <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+                <a href="{{ url_for('auth.register_patient') }}">Registro paciente</a>
+                <a href="{{ url_for('auth.register_doctor') }}">Registro médico</a>
+            </nav>
+        </div>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

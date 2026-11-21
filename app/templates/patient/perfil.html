@@ -1,0 +1,115 @@
+{% extends "patient/base_patient.html" %}
+
+{% block title %}Mi perfil — Sistema Experto IAM{% endblock %}
+
+{% block content %}
+<div class="pa-profile-header">
+    <h1>Mi perfil</h1>
+    <p class="pa-form-hint">Actualice sus datos cuando cambien. La edad se calculará automáticamente cada año a partir de su fecha de nacimiento.</p>
+</div>
+
+<form method="post" action="{{ url_for('patient.profile_post') }}" novalidate>
+
+    <!-- DATOS PERSONALES -->
+    <div class="pa-section-card">
+        <h2>Datos personales</h2>
+
+        <label class="pa-profile-label">Nombre completo *
+            <input class="pa-profile-input" type="text" name="full_name"
+                   value="{{ patient.full_name }}" required maxlength="200">
+        </label>
+
+        <label class="pa-profile-label">Fecha de nacimiento
+            <input class="pa-profile-input" type="date" name="date_of_birth"
+                   value="{{ patient.date_of_birth.strftime('%Y-%m-%d') if patient.date_of_birth else '' }}"
+                   max="{{ now_date }}">
+            {% if patient.computed_age is not none %}
+            <span class="pa-profile-hint">Edad actual calculada: <strong>{{ patient.computed_age }} años</strong></span>
+            {% endif %}
+        </label>
+
+        <label class="pa-profile-label">Sexo
+            <select class="pa-profile-select" name="sex">
+                <option value="" {% if not patient.sex %}selected{% endif %}>Prefiero no indicar</option>
+                <option value="mujer"  {% if patient.sex == 'mujer'  %}selected{% endif %}>Mujer</option>
+                <option value="hombre" {% if patient.sex == 'hombre' %}selected{% endif %}>Hombre</option>
+                <option value="otro"   {% if patient.sex == 'otro'   %}selected{% endif %}>Otro</option>
+            </select>
+        </label>
+
+        <label class="pa-profile-label">Teléfono de contacto
+            <input class="pa-profile-input" type="tel" name="phone"
+                   value="{{ patient.phone or '' }}" maxlength="40" placeholder="Opcional">
+        </label>
+
+        <label class="pa-profile-label">Correo electrónico (no editable)
+            <input class="pa-profile-input pa-profile-readonly" type="email"
+                   value="{{ current_user.email }}" readonly>
+        </label>
+    </div>
+
+    <!-- MEDIDAS CORPORALES -->
+    <div class="pa-section-card">
+        <h2>Medidas corporales</h2>
+        <p class="pa-section-note">Su peso e IMC se usan para determinar automáticamente si la obesidad es un factor de riesgo en cada evaluación.</p>
+
+        <div class="pa-profile-row">
+            <label class="pa-profile-label">Peso en kilogramos
+                <div class="pa-weight-input-row">
+                    <input class="pa-weight-input" type="number" name="weight_kg"
+                           min="20" max="300" step="0.1" inputmode="decimal"
+                           value="{{ patient.weight_kg or '' }}" placeholder="Ej. 78.5">
+                    <span class="pa-weight-unit">kg</span>
+                </div>
+            </label>
+
+            <label class="pa-profile-label">Talla en centímetros
+                <div class="pa-weight-input-row">
+                    <input class="pa-weight-input" type="number" name="height_cm"
+                           min="100" max="250" inputmode="numeric"
+                           value="{{ patient.height_cm or '' }}" placeholder="Ej. 165">
+                    <span class="pa-weight-unit">cm</span>
+                </div>
+            </label>
+        </div>
+
+        {% if bmi is not none %}
+        <div class="pa-bmi-result {% if bmi >= 30 %}pa-bmi-high{% elif bmi >= 25 %}pa-bmi-mid{% else %}pa-bmi-ok{% endif %}">
+            <span class="pa-bmi-label">IMC actual</span>
+            <span class="pa-bmi-value">{{ bmi }}</span>
+            <span class="pa-bmi-cat">
+                {% if bmi >= 30 %}Obesidad
+                {% elif bmi >= 25 %}Sobrepeso
+                {% elif bmi >= 18.5 %}Normal
+                {% else %}Bajo peso{% endif %}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- MÉDICO ASIGNADO -->
+    <div class="pa-section-card">
+        <h2>Médico asignado</h2>
+        <label class="pa-profile-label">Seleccione su médico
+            <select class="pa-profile-select" name="doctor_id">
+                <option value="" {% if not patient.doctor_id %}selected{% endif %}>Sin médico asignado</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}" {% if patient.doctor_id == doctor.id %}selected{% endif %}>
+                    Dr. {{ doctor.full_name }}{% if doctor.specialty %} — {{ doctor.specialty }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+
+    <div class="pa-submit-section">
+        <button type="submit" class="pa-submit-btn">
+            Guardar cambios
+        </button>
+        <a href="{{ url_for('patient.home') }}" class="pa-cancel-link">
+            Volver al inicio
+        </a>
+    </div>
+
+</form>
+{% endblock %}
